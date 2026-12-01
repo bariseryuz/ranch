@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "rag:ingest:knowledge": "node server/rag/ingest.js --path server/rag/knowledge",
     "rag:ingest:menu": "node server/rag/ingest.js --path server/rag/menu",
-    "rag:ingest:all": "node server/rag/ingest.js --path server/rag/knowledge && node server/rag/ingest.js --path server/rag/menu"
+    "rag:ingest:all": "node server/rag/ingest.js --path server/rag/knowledge && node server/rag/ingest.js --path server/rag/menu",
+    "staff:hash-password": "node server/hash-password.js"
   },
   "dependencies": {
     "@langchain/community": "^1.1.27",

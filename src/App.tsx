@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home.tsx';
 import InnerLayout from './components/InnerLayout.tsx';
 import ConciergeChat from './components/ConciergeChat.tsx';
@@ -24,14 +24,29 @@ const LodgePage              = lazy(() => import('./pages/LodgePage.tsx'));
 const RVParkPage             = lazy(() => import('./pages/RVParkPage.tsx'));
 const RestaurantPage         = lazy(() => import('./pages/RestaurantPage.tsx'));
 const EventsPage             = lazy(() => import('./pages/EventsPage.tsx'));
+const EventDetailPage        = lazy(() => import('./pages/EventDetailPage.tsx'));
 const DirectionsPage         = lazy(() => import('./pages/DirectionsPage.tsx'));
+const StaffLoginPage         = lazy(() => import('./pages/StaffLoginPage.tsx'));
+const StaffLayout            = lazy(() => import('./pages/StaffLayout.tsx'));
+const StaffEventsPage        = lazy(() => import('./pages/StaffEventsPage.tsx'));
+const StaffEventEditPage     = lazy(() => import('./pages/StaffEventEditPage.tsx'));
 
 function App() {
+  const location = useLocation();
+  const staffArea = location.pathname.startsWith('/staff');
+
   return (
     <>
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/staff/login" element={<StaffLoginPage />} />
+          <Route path="/staff" element={<StaffLayout />}>
+            <Route index element={<Navigate to="events" replace />} />
+            <Route path="events" element={<StaffEventsPage />} />
+            <Route path="events/new" element={<StaffEventEditPage />} />
+            <Route path="events/:id" element={<StaffEventEditPage />} />
+          </Route>
           <Route element={<InnerLayout />}>
             <Route path="/barn"                element={<BarnPage />} />
             <Route path="/the-ranch"           element={<TheRanch />} />
@@ -47,6 +62,7 @@ function App() {
             <Route path="/rv-park"             element={<RVParkPage />} />
             <Route path="/restaurant"          element={<RestaurantPage />} />
             <Route path="/events"              element={<EventsPage />} />
+            <Route path="/events/:id"          element={<EventDetailPage />} />
             <Route path="/directions"          element={<DirectionsPage />} />
             <Route path="/gallery"             element={<GalleryPage />} />
             <Route path="/journal"             element={<Journal />} />
@@ -57,7 +73,7 @@ function App() {
           </Route>
         </Routes>
       </Suspense>
-      <ConciergeChat />
+      {staffArea ? null : <ConciergeChat />}
     </>
   );
 }

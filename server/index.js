@@ -11,6 +11,7 @@ import express from 'express';
 
 import { answerConcierge } from './rag/qa.js';
 import { sendInquiryEmail } from './mailer.js';
+import { registerEventsApi } from './eventsApi.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
@@ -34,7 +35,8 @@ app.use((req, res, next) => {
       /^https?:\/\/127\.0\.0\.1(:\d+)?$/i.test(o))
   ) {
     res.setHeader('Access-Control-Allow-Origin', o);
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   }
   if (req.method === 'OPTIONS') return res.sendStatus(204);
@@ -77,6 +79,8 @@ app.post('/api/concierge', async (req, res) => {
     });
   }
 });
+
+registerEventsApi(app);
 
 app.post('/api/inquiry', async (req, res) => {
   const payload = req.body;

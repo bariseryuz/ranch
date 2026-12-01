@@ -111,3 +111,81 @@ export async function sendInquiryEmail(payload) {
 
   console.info('[mailer] Inquiry email sent via Resend to', process.env.INQUIRY_TO);
 }
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Public event-calendar interest form (not paid checkout).
+ */
+export async function sendEventInterestEmail(payload) {
+  const { name, email, phone, notes, eventTitle, eventId, eventDates } = payload;
+  const submittedAt = new Date().toISOString();
+
+  if (!configured) {
+    console.info('[mailer] Resend not configured — logging event interest instead:', payload);
+    return;
+  }
+
+  const text = [
+    `Event interest from briggsbrothersranch.com`,
+    ``,
+    `Event:    ${eventTitle}`,
+    `Dates:    ${eventDates || '—'}`,
+    `Event ID: ${eventId}`,
+    ``,
+    `Name:     ${name}`,
+    `Email:    ${email}`,
+    `Phone:    ${phone || '—'}`,
+    ``,
+    `Notes:`,
+    notes || '—',
+    ``,
+    `Submitted: ${submittedAt}`,
+  ].join('\n');
+
+  const html = `
+<div style="font-family:Arial,sans-serif;max-width:600px;color:#222">
+  <h2 style="background:#5D3A1A;color:#f5f2e8;padding:16px 20px;margin:0">
+    Event interest — Briggs Brothers Ranch
+  </h2>
+  <table style="width:100%;border-collapse:collapse">
+    <tr style="background:#f5f2e8"><th colspan="2" style="text-align:left;padding:10px 16px;font-size:13px;color:#555">Event</th></tr>
+    <tr><td style="padding:8px 16px;width:140px;color:#555">Title</td><td style="padding:8px 16px"><strong>${escapeHtml(eventTitle)}</strong></td></tr>
+    <tr style="background:#f9f9f6"><td style="padding:8px 16px;color:#555">Dates</td><td style="padding:8px 16px">${escapeHtml(eventDates || '—')}</td></tr>
+    <tr style="background:#f5f2e8"><th colspan="2" style="text-align:left;padding:10px 16px;font-size:13px;color:#555">Guest</th></tr>
+    <tr><td style="padding:8px 16px;color:#555">Name</td><td style="padding:8px 16px"><strong>${escapeHtml(name)}</strong></td></tr>
+    <tr style="background:#f9f9f6"><td style="padding:8px 16px;color:#555">Email</td><td style="padding:8px 16px"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
+    <tr><td style="padding:8px 16px;color:#555">Phone</td><td style="padding:8px 16px">${escapeHtml(phone || '—')}</td></tr>
+  </table>
+  <div style="padding:16px 20px;border-top:2px solid #c5a059;margin-top:8px">
+    <p style="margin:0 0 6px;color:#555;font-size:13px">Notes</p>
+    <p style="margin:0;white-space:pre-wrap">${escapeHtml(notes || '—')}</p>
+  </div>
+  <p style="padding:12px 20px;font-size:11px;color:#999">Submitted ${escapeHtml(submittedAt)}</p>
+</div>`;
+
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const from = process.env.RESEND_FROM ?? 'Briggs Brothers Ranch <onboarding@resend.dev>';
+
+  const { error } = await resend.emails.send({
+    from,
+    to: [process.env.INQUIRY_TO],
+    reply_to: email,
+    subject: `[Event interest] ${name} — ${eventTitle}`,
+    text,
+    html,
+  });
+
+  if (error) {
+    console.error('[mailer] Resend error:', error);
+    throw new Error(error.message);
+  }
+
+  console.info('[mailer] Event interest email sent via Resend to', process.env.INQUIRY_TO);
+}
