@@ -58,9 +58,19 @@ export default function StaffEventsPage() {
           <h1>Calendar</h1>
           <p>Drafts stay private until you publish them to the public Event Calendar.</p>
         </div>
-        <Link className="staff-primary" to="/staff/events/new">
-          New event
-        </Link>
+        <div className="staff-head__actions">
+          <a
+            className="staff-secondary"
+            href="/events"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Event calendar
+          </a>
+          <Link className="staff-primary" to="/staff/events/new">
+            New event
+          </Link>
+        </div>
       </div>
       {error ? (
         <p className="staff-msg staff-msg--err" role="alert">
@@ -101,6 +111,22 @@ export default function StaffEventsPage() {
                   <td>
                     <div className="staff-row-actions">
                       <Link to={`/staff/events/${event.id}`}>Edit</Link>
+                      {event.published ? (
+                        <a
+                          href={`/events/${event.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          View on site
+                        </a>
+                      ) : (
+                        <span
+                          className="staff-row-actions__disabled"
+                          title="Publish this event to open it on the public calendar"
+                        >
+                          View on site
+                        </span>
+                      )}
                       <button type="button" onClick={() => void togglePublish(event)}>
                         {event.published ? 'Unpublish' : 'Publish'}
                       </button>
@@ -127,6 +153,18 @@ export default function StaffEventsPage() {
                 </span>
                 <div className="staff-row-actions" style={{ marginTop: '0.75rem' }}>
                   <Link to={`/staff/events/${event.id}`}>Edit</Link>
+                  {event.published ? (
+                    <a href={`/events/${event.id}`} target="_blank" rel="noopener noreferrer">
+                      View on site
+                    </a>
+                  ) : (
+                    <span
+                      className="staff-row-actions__disabled"
+                      title="Publish this event to open it on the public calendar"
+                    >
+                      View on site
+                    </span>
+                  )}
                   <button type="button" onClick={() => void togglePublish(event)}>
                     {event.published ? 'Unpublish' : 'Publish'}
                   </button>

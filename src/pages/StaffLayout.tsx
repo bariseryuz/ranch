@@ -45,6 +45,19 @@ export default function StaffLayout() {
           <span className="staff-bar__mark">Briggs Brothers Ranch</span>
           <span className="staff-bar__sub">Event desk</span>
         </Link>
+        <nav className="staff-bar__nav" aria-label="Event desk">
+          <Link to="/staff/events" className="staff-ghost">
+            Calendar
+          </Link>
+          <a
+            className="staff-ghost"
+            href="/events"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View website
+          </a>
+        </nav>
         <div className="staff-bar__actions">
           {email ? <span className="staff-bar__email">{email}</span> : null}
           <button type="button" onClick={signOut}>

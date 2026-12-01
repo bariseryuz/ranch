@@ -39,6 +39,15 @@
   color: var(--gold);
 }
 
+.staff-bar__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 .staff-bar__actions {
   display: flex;
   align-items: center;
@@ -213,6 +222,13 @@
   margin-bottom: 1.5rem;
 }
 
+.staff-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
 .staff-head h1 {
   margin: 0 0 0.35rem;
   font-size: clamp(1.5rem, 3vw, 2rem);
@@ -296,7 +312,8 @@
 }
 
 .staff-row-actions a,
-.staff-row-actions button {
+.staff-row-actions button,
+.staff-row-actions__disabled {
   appearance: none;
   background: transparent;
   border: 1px solid rgba(93, 58, 26, 0.25);
@@ -308,6 +325,11 @@
   padding: 0.4rem 0.55rem;
   text-decoration: none;
   cursor: pointer;
+}
+
+.staff-row-actions__disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .staff-row-actions button.danger {
@@ -396,6 +418,12 @@
 
   .staff-bar__email {
     display: none;
+  }
+
+  .staff-bar__nav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
   }
 }
 

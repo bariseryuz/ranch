@@ -42,7 +42,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/staff/login" element={<StaffLoginPage />} />
           <Route path="/staff" element={<StaffLayout />}>
-            <Route index element={<Navigate to="events" replace />} />
+            <Route index element={<Navigate to="/staff/events" replace />} />
             <Route path="events" element={<StaffEventsPage />} />
             <Route path="events/new" element={<StaffEventEditPage />} />
             <Route path="events/:id" element={<StaffEventEditPage />} />

@@ -21,12 +21,16 @@ RUN npm run build
 FROM node:20-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+# Prefer a Railway volume mounted at /data so staff publishes survive redeploys.
+# Set EVENTS_DATA_PATH=/data/events.json on the Railway service after attaching the volume.
+ENV EVENTS_DATA_PATH=/data/events.json
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 COPY server ./server
+RUN mkdir -p /data ./data
 
 EXPOSE 3000
 ENV PORT=3000

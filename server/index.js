@@ -12,6 +12,7 @@ import express from 'express';
 import { answerConcierge } from './rag/qa.js';
 import { sendInquiryEmail } from './mailer.js';
 import { registerEventsApi } from './eventsApi.js';
+import { initEventsStore } from './eventsStore.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
@@ -79,6 +80,12 @@ app.post('/api/concierge', async (req, res) => {
     });
   }
 });
+
+try {
+  initEventsStore();
+} catch (err) {
+  console.error('[events] store init failed — staff publish will not persist', err);
+}
 
 registerEventsApi(app);
 

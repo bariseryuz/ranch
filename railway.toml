@@ -9,3 +9,6 @@ startCommand = "npm run start"
 healthcheckPath = "/"
 healthcheckTimeout = 300
 restartPolicyType = "on_failure"
+# Event desk publish persistence: attach a Volume mounted at /data and keep
+# EVENTS_DATA_PATH=/data/events.json (set in the Dockerfile). Without a volume,
+# calendar edits survive only until the next redeploy.

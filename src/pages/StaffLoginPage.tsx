@@ -1,8 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.ts';
 import { staffRequest } from '../utils/staffApi.ts';
 import './Staff.css';
+
+const EVENT_DESK = '/staff/events';
+
+function staffLandingPath(from: unknown): string {
+  if (typeof from !== 'string' || !from.startsWith('/staff')) return EVENT_DESK;
+  if (from === '/staff' || from === '/staff/' || from.startsWith('/staff/login')) {
+    return EVENT_DESK;
+  }
+  return from;
+}
 
 export default function StaffLoginPage() {
   usePageMeta({
@@ -11,8 +21,8 @@ export default function StaffLoginPage() {
   });
 
   const location = useLocation();
-  const from =
-    (location.state as { from?: string } | null)?.from || '/staff/events';
+  const navigate = useNavigate();
+  const from = staffLandingPath((location.state as { from?: string } | null)?.from);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +57,7 @@ export default function StaffLoginPage() {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
-      setStatus('authed');
+      navigate(EVENT_DESK, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
       setSending(false);

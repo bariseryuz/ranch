@@ -179,7 +179,10 @@ export function registerEventsApi(app) {
       return res.json({ event: result.event });
     } catch (err) {
       console.error('[staff] publish', err);
-      return res.status(500).json({ error: 'Unable to update publish state' });
+      const detail = err && err.code === 'EROFS'
+        ? ' Server storage is read-only — set EVENTS_DATA_PATH to a writable Railway volume (e.g. /data/events.json).'
+        : '';
+      return res.status(500).json({ error: `Unable to update publish state.${detail}` });
     }
   });
 
