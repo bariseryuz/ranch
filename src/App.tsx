@@ -3,6 +3,13 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home.tsx';
 import InnerLayout from './components/InnerLayout.tsx';
 import ConciergeChat from './components/ConciergeChat.tsx';
+/** Eager staff routes — lazy + null fallback looked like a blank/broken page on open. */
+import StaffLoginPage from './pages/StaffLoginPage.tsx';
+import StaffLayout from './pages/StaffLayout.tsx';
+import StaffEventsPage from './pages/StaffEventsPage.tsx';
+import StaffEventEditPage from './pages/StaffEventEditPage.tsx';
+import EventsPage from './pages/EventsPage.tsx';
+import EventDetailPage from './pages/EventDetailPage.tsx';
 
 const BarnPage               = lazy(() => import('./pages/BarnPage.tsx'));
 const TheRanch               = lazy(() => import('./pages/TheRanch.tsx'));
@@ -23,13 +30,24 @@ const EventPlanner           = lazy(() => import('./pages/EventPlanner.tsx'));
 const LodgePage              = lazy(() => import('./pages/LodgePage.tsx'));
 const RVParkPage             = lazy(() => import('./pages/RVParkPage.tsx'));
 const RestaurantPage         = lazy(() => import('./pages/RestaurantPage.tsx'));
-const EventsPage             = lazy(() => import('./pages/EventsPage.tsx'));
-const EventDetailPage        = lazy(() => import('./pages/EventDetailPage.tsx'));
 const DirectionsPage         = lazy(() => import('./pages/DirectionsPage.tsx'));
-const StaffLoginPage         = lazy(() => import('./pages/StaffLoginPage.tsx'));
-const StaffLayout            = lazy(() => import('./pages/StaffLayout.tsx'));
-const StaffEventsPage        = lazy(() => import('./pages/StaffEventsPage.tsx'));
-const StaffEventEditPage     = lazy(() => import('./pages/StaffEventEditPage.tsx'));
+
+function RouteFallback() {
+  return (
+    <div
+      style={{
+        minHeight: '40vh',
+        display: 'grid',
+        placeItems: 'center',
+        padding: '2rem',
+        color: '#5c4030',
+        fontFamily: 'Montserrat, system-ui, sans-serif',
+      }}
+    >
+      Opening…
+    </div>
+  );
+}
 
 function App() {
   const location = useLocation();
@@ -37,7 +55,7 @@ function App() {
 
   return (
     <>
-      <Suspense fallback={null}>
+      <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/staff/login" element={<StaffLoginPage />} />

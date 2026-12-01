@@ -25,7 +25,25 @@ const PORT = Number(process.env.PORT, 10) || 3000;
 const apiOnly = process.env.CONCIERGE_API_ONLY === 'true' || process.env.CONCIERGE_API_ONLY === '1';
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '512kb' }));
+
+/**
+ * Canonical host: apex → www (path-preserving).
+ * GoDaddy forwarding currently only redirects `/` and 404s `/staff/*` and `/events/*`.
+ * Once apex DNS points at this Railway service (or a path-preserving forwarder),
+ * this keeps bookmarks and shared links working on both hosts.
+ */
+app.use((req, res, next) => {
+  const host = String(req.headers.host || '')
+    .split(':')[0]
+    .toLowerCase();
+  if (host === 'briggsbrothersranch.com') {
+    const target = `https://www.briggsbrothersranch.com${req.originalUrl || '/'}`;
+    return res.redirect(301, target);
+  }
+  next();
+});
 
 /** Dev: browser may call API on another port without Vite proxy */
 app.use((req, res, next) => {

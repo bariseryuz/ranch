@@ -128,6 +128,19 @@
   font-size: 1.65rem;
 }
 
+.staff-login__hint {
+  margin: 0 0 1.25rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: rgba(245, 242, 232, 0.78);
+}
+
+.staff-login__hint a {
+  color: #f5f2e8;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .staff-login__card p {
   margin: 0 0 1.5rem;
   font-weight: 300;

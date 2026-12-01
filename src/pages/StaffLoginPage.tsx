@@ -75,6 +75,13 @@ export default function StaffLoginPage() {
         <p className="staff-login__eyebrow">Briggs Brothers Ranch</p>
         <h1>Event desk</h1>
         <p>Private sign-in for the ranch event calendar. Guests use the public site.</p>
+        <p className="staff-login__hint">
+          Use the www link:{' '}
+          <a href="https://www.briggsbrothersranch.com/staff/login">
+            www.briggsbrothersranch.com/staff/login
+          </a>
+          . Without www, the registrar returns a 404.
+        </p>
         {status === 'checking' ? (
           <p>Checking session…</p>
         ) : (
