@@ -1,0 +1,57 @@
+.film-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 1.25rem 1.5rem;
+  background: rgba(12, 8, 5, 0.92);
+}
+
+.film-intro__close {
+  position: absolute;
+  top: max(0.85rem, env(safe-area-inset-top, 0px));
+  right: max(0.85rem, env(safe-area-inset-right, 0px));
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgba(245, 242, 232, 0.55);
+  border-radius: 999px;
+  background: rgba(22, 14, 8, 0.72);
+  color: #f7f3ea;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.film-intro__close:hover,
+.film-intro__close:focus-visible {
+  background: #f7f3ea;
+  color: #1c140e;
+}
+
+.film-intro__frame {
+  position: relative;
+  width: min(1100px, 100%);
+}
+
+.film-intro__video {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 6.5rem);
+  background: #000;
+}
+
+.film-intro__sound {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 3.25rem;
+  border: none;
+  background: var(--saddle-brown, #5d3a1a);
+  color: var(--warm-ivory, #f7f3ea);
+  font-family: var(--font-secondary, sans-serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  padding: 0.7rem 0.9rem;
+  cursor: pointer;
+}

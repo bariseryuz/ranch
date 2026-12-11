@@ -1,6 +1,7 @@
 import './Experience.css';
 
-const experienceVideo = `${import.meta.env.BASE_URL}RanchLifestyle/horses.MOV`;
+const experienceVideo = `${import.meta.env.BASE_URL}film/briggs-brothers-ranch.mp4`;
+const experiencePoster = `${import.meta.env.BASE_URL}film/briggs-brothers-ranch.jpg`;
 
 const Experience = () => {
   return (
@@ -36,12 +37,11 @@ const Experience = () => {
                 <video
                   className="experience-video"
                   src={experienceVideo}
-                  autoPlay
-                  muted
-                  loop
+                  poster={experiencePoster}
+                  controls
                   playsInline
                   preload="metadata"
-                  aria-label="Horses and ranch landscape at Briggs Brothers Ranch"
+                  aria-label="Briggs Brothers Ranch film"
                 />
               </div>
             </div>

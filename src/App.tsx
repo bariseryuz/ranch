@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home.tsx';
 import InnerLayout from './components/InnerLayout.tsx';
 import ConciergeChat from './components/ConciergeChat.tsx';
+import FilmIntro from './components/FilmIntro.tsx';
 /** Eager staff routes — lazy + null fallback looked like a blank/broken page on open. */
 import StaffLoginPage from './pages/StaffLoginPage.tsx';
 import StaffLayout from './pages/StaffLayout.tsx';
@@ -91,7 +92,12 @@ function App() {
           </Route>
         </Routes>
       </Suspense>
-      {staffArea ? null : <ConciergeChat />}
+      {staffArea ? null : (
+        <>
+          <FilmIntro />
+          <ConciergeChat />
+        </>
+      )}
     </>
   );
 }

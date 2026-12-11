@@ -1,3 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+
+import express from 'express';
+
 import {
   clientIp,
   createSessionToken,
@@ -12,6 +18,7 @@ import {
   createEvent,
   deleteEvent,
   getEvent,
+  eventPhotosDir,
   listEvents,
   publicEvent,
   setPublished,
@@ -70,11 +77,19 @@ export function registerEventsApi(app) {
     if (!event || !event.published) {
       return res.status(404).json({ error: 'Event not found' });
     }
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (event.registrationOpen === false) {
+      return res.status(403).json({ error: 'Registration is not open for this gathering yet.' });
+    }
+    const firstName = typeof req.body?.firstName === 'string' ? req.body.firstName.trim().slice(0, 80) : '';
+    const lastName = typeof req.body?.lastName === 'string' ? req.body.lastName.trim().slice(0, 80) : '';
+    const combined = [firstName, lastName].filter(Boolean).join(' ');
+    const name = combined || (typeof req.body?.name === 'string' ? req.body.name.trim() : '');
     const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
     const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim().slice(0, 40) : '';
+    const ridingLevel = typeof req.body?.ridingLevel === 'string' ? req.body.ridingLevel.trim().slice(0, 40) : '';
+    const bringingHorse = typeof req.body?.bringingHorse === 'string' ? req.body.bringingHorse.trim().slice(0, 20) : '';
     const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 2000) : '';
-    if (!name || name.length > 120) {
+    if (!name || name.length > 160) {
       return res.status(400).json({ error: 'Please include your name.' });
     }
     if (!isEmail(email)) {
@@ -85,6 +100,8 @@ export function registerEventsApi(app) {
         name,
         email,
         phone,
+        ridingLevel,
+        bringingHorse,
         notes,
         eventTitle: event.title,
         eventId: event.id,
@@ -196,4 +213,57 @@ export function registerEventsApi(app) {
       return res.status(500).json({ error: 'Unable to delete event' });
     }
   });
+
+  app.post(
+    '/api/staff/event-photos',
+    requireStaff,
+    express.raw({
+      type: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/octet-stream'],
+      limit: '8mb',
+    }),
+    (req, res) => {
+      const buf = req.body;
+      if (!Buffer.isBuffer(buf) || buf.length < 12) {
+        return res.status(400).json({ error: 'Choose a JPEG, PNG, WebP, or GIF photo under 8 MB.' });
+      }
+      const ext = sniffImage(buf);
+      if (!ext) {
+        return res.status(400).json({ error: 'That file is not a JPEG, PNG, WebP, or GIF photo.' });
+      }
+      try {
+        const dir = eventPhotosDir();
+        fs.mkdirSync(dir, { recursive: true });
+        const name = `${randomUUID()}.${ext}`;
+        fs.writeFileSync(path.join(dir, name), buf);
+        return res.status(201).json({ url: `/api/event-photos/${name}` });
+      } catch (err) {
+        console.error('[staff] photo upload', err);
+        return res.status(500).json({ error: 'Unable to save that photo.' });
+      }
+    },
+  );
+
+  app.get('/api/event-photos/:name', (req, res) => {
+    const name = req.params.name || '';
+    if (!/^[a-zA-Z0-9-]+\.(jpg|jpeg|png|webp|gif)$/.test(name)) {
+      return res.status(404).end();
+    }
+    const dir = path.resolve(eventPhotosDir());
+    const file = path.resolve(dir, name);
+    if (!file.startsWith(`${dir}${path.sep}`)) return res.status(404).end();
+    if (!fs.existsSync(file)) return res.status(404).end();
+    return res.sendFile(file);
+  });
+}
+
+function sniffImage(buf) {
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'png';
+  if (buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP') {
+    return 'webp';
+  }
+  if (buf.slice(0, 6).toString('ascii') === 'GIF87a' || buf.slice(0, 6).toString('ascii') === 'GIF89a') {
+    return 'gif';
+  }
+  return null;
 }

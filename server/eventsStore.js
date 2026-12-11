@@ -178,6 +178,75 @@ function cleanString(value, max = 8000) {
   return value.trim().slice(0, max);
 }
 
+const TEXT_SIZES = new Set(['s', 'm', 'l', 'xl']);
+const UPLOADED_PHOTO = /^\/api\/event-photos\/[a-zA-Z0-9-]+\.(jpg|jpeg|png|webp|gif)$/;
+
+export function eventPhotosDir() {
+  return path.join(path.dirname(getEventsDataPath()), 'event-photos');
+}
+
+function cleanSize(value, fallback = 'm') {
+  return TEXT_SIZES.has(value) ? value : fallback;
+}
+
+/** Uploaded event photo, or a bundled file under public/. No remote URLs. */
+function cleanImage(value) {
+  if (value == null || value === '') return '';
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim().slice(0, 240);
+  if (!trimmed) return '';
+  if (UPLOADED_PHOTO.test(trimmed)) return trimmed;
+  if (trimmed.includes('..') || trimmed.startsWith('/') || /^https?:/i.test(trimmed)) return null;
+  if (!/^[A-Za-z0-9_./ -]+\.(png|jpe?g|webp)$/i.test(trimmed)) return null;
+  return trimmed;
+}
+
+function cleanPhotos(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value)) return null;
+  if (value.length > 16) return null;
+  const photos = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== 'object') return null;
+    const url = cleanImage(raw.url);
+    if (url === null) return null;
+    if (!url || !UPLOADED_PHOTO.test(url)) continue;
+    const alt = cleanString(raw.alt, 200);
+    if (alt === null) return null;
+    photos.push({ url, alt });
+  }
+  return photos;
+}
+
+function cleanBlocks(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value)) return null;
+  if (value.length > 40) return null;
+  const blocks = [];
+  let signupUsed = false;
+  for (const raw of value) {
+    if (!raw || typeof raw !== 'object') return null;
+    const id = cleanString(raw.id, 80) || randomUUID();
+    const size = cleanSize(raw.size);
+    if (raw.type === 'heading' || raw.type === 'text' || raw.type === 'list') {
+      const text = cleanString(raw.text, raw.type === 'heading' ? 300 : 8000);
+      if (text === null) return null;
+      if (!text) continue;
+      blocks.push({ id, type: raw.type, text, size });
+    } else if (raw.type === 'signup') {
+      if (signupUsed) continue;
+      signupUsed = true;
+      const label = cleanString(raw.label, 80) || 'Sign up';
+      const intro = cleanString(raw.intro, 2000);
+      if (label === null || intro === null) return null;
+      blocks.push({ id, type: 'signup', label: label || 'Sign up', intro, size });
+    } else {
+      return null;
+    }
+  }
+  return blocks;
+}
+
 export function normalizeEvent(input, existing = null) {
   const title = cleanString(input.title, 200);
   if (!title) return { error: 'Title is required' };
@@ -196,12 +265,51 @@ export function normalizeEvent(input, existing = null) {
     return { error: 'End date cannot be before start date' };
   }
 
-  const description = cleanString(input.description, 8000);
+  const summary =
+    input.summary !== undefined ? cleanString(input.summary, 800) : cleanString(input.description, 8000);
+  const description = summary;
   const registrationNotes = cleanString(input.registrationNotes, 4000);
   const rangeLabel = cleanString(input.rangeLabel, 120);
-  if (description === null || registrationNotes === null || rangeLabel === null) {
+  const venue = cleanString(input.venue, 200);
+  const address = cleanString(input.address, 300);
+  const locationLabel = cleanString(input.locationLabel, 120);
+  const clinicInfo = cleanString(input.clinicInfo, 8000);
+  const hours = cleanString(input.hours, 500);
+  const cost = cleanString(input.cost, 500);
+  const included = cleanString(input.included, 4000);
+  const generalInfo = cleanString(input.generalInfo, 8000);
+  const image = cleanImage(input.image);
+  const photos = input.photos !== undefined ? cleanPhotos(input.photos) : existing?.photos || [];
+  const blocks = Array.isArray(input.blocks)
+    ? cleanBlocks(input.blocks)
+    : Array.isArray(existing?.blocks)
+      ? existing.blocks
+      : null;
+  const textFields = [
+    description,
+    registrationNotes,
+    rangeLabel,
+    venue,
+    address,
+    locationLabel,
+    clinicInfo,
+    hours,
+    cost,
+    included,
+    generalInfo,
+  ];
+  if (textFields.some((field) => field === null) || image === null || photos === null || blocks === null && Array.isArray(input.blocks)) {
     return { error: 'Invalid text fields' };
   }
+  if (blocks === null && Array.isArray(input.blocks)) {
+    return { error: 'Invalid page content' };
+  }
+
+  const registrationOpen = Array.isArray(blocks)
+    ? blocks.some((block) => block.type === 'signup')
+    : existing
+      ? existing.registrationOpen !== false
+      : false;
 
   return {
     event: {
@@ -210,12 +318,28 @@ export function normalizeEvent(input, existing = null) {
       startDate,
       endDate: endDate || startDate,
       category,
-      description,
+      description: description || '',
       lodgeBlocked: Boolean(input.lodgeBlocked),
       restaurantBooked: Boolean(input.restaurantBooked),
       registrationNotes,
       rangeLabel: rangeLabel || undefined,
       published: Boolean(input.published),
+      venue,
+      address,
+      locationLabel,
+      clinicInfo,
+      hours,
+      cost,
+      included,
+      generalInfo,
+      image,
+      registrationOpen,
+      summary: description || '',
+      summarySize: cleanSize(input.summarySize || existing?.summarySize),
+      titleSize: cleanSize(input.titleSize || existing?.titleSize, 'l'),
+      dateSize: cleanSize(input.dateSize || existing?.dateSize),
+      photos: photos || [],
+      ...(Array.isArray(blocks) ? { blocks } : {}),
     },
   };
 }
@@ -232,6 +356,24 @@ export function publicEvent(event) {
     restaurantBooked: Boolean(event.restaurantBooked),
     registrationNotes: event.registrationNotes || '',
     rangeLabel: event.rangeLabel || '',
+    venue: event.venue || '',
+    address: event.address || '',
+    locationLabel: event.locationLabel || '',
+    clinicInfo: event.clinicInfo || '',
+    hours: event.hours || '',
+    cost: event.cost || '',
+    included: event.included || '',
+    generalInfo: event.generalInfo || '',
+    image: event.image || '',
+    registrationOpen: Array.isArray(event.blocks)
+      ? event.blocks.some((block) => block.type === 'signup')
+      : event.registrationOpen !== false,
+    summary: event.summary || event.description || '',
+    summarySize: event.summarySize || 'm',
+    titleSize: event.titleSize || 'l',
+    dateSize: event.dateSize || 'm',
+    photos: Array.isArray(event.photos) ? event.photos : [],
+    blocks: Array.isArray(event.blocks) ? event.blocks : [],
   };
 }
 

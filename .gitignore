@@ -13,6 +13,9 @@ dist-ssr
 *.local
 .env
 
+# Photos the event desk uploads (kept beside events.json, not in git)
+server/data/event-photos/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

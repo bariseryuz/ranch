@@ -460,3 +460,137 @@
   margin: 0 0 0.35rem;
   font-weight: 300;
 }
+
+.staff-hint {
+  margin: 0 0 0.85rem;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.staff-block {
+  margin: 0;
+  padding: 1rem 0 0;
+  border: none;
+  border-top: 1px solid rgba(197, 160, 89, 0.4);
+}
+
+.staff-block legend {
+  padding: 0;
+  font-family: var(--font-primary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 1.15rem;
+}
+
+.size-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+}
+
+.size-picker button {
+  border: 1px solid rgba(93, 58, 26, 0.3);
+  background: transparent;
+  color: var(--saddle-brown);
+  font-family: var(--font-secondary);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  padding: 0.35rem 0.55rem;
+  cursor: pointer;
+}
+
+.size-picker button[aria-pressed='true'] {
+  background: var(--saddle-brown);
+  color: var(--warm-ivory);
+}
+
+.staff-field--s textarea,
+.staff-field--s input {
+  font-size: 0.95rem;
+}
+
+.staff-field--m textarea,
+.staff-field--m input {
+  font-size: 1.15rem;
+}
+
+.staff-field--l textarea,
+.staff-field--l input {
+  font-size: 1.45rem;
+}
+
+.staff-field--xl textarea,
+.staff-field--xl input {
+  font-size: 1.8rem;
+}
+
+.staff-upload {
+  position: relative;
+  width: fit-content;
+  margin-bottom: 0.85rem;
+}
+
+.staff-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.staff-photos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.85rem;
+}
+
+.staff-photos img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.staff-photos__cover {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+  font-size: 0.85rem;
+}
+
+.staff-piece {
+  margin: 0 0 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid rgba(93, 58, 26, 0.12);
+}
+
+.staff-piece__bar,
+.staff-piece__move,
+.staff-piece__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.staff-piece__bar {
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+}
+
+.staff-piece__move button,
+.staff-piece__add button {
+  font-family: var(--font-secondary);
+}
+
+.staff-piece__move button.danger {
+  color: #8b2942;
+}
+
+.staff-piece__add {
+  margin-top: 0.5rem;
+}

@@ -124,7 +124,7 @@ function escapeHtml(value) {
  * Public event-calendar interest form (not paid checkout).
  */
 export async function sendEventInterestEmail(payload) {
-  const { name, email, phone, notes, eventTitle, eventId, eventDates } = payload;
+  const { name, email, phone, ridingLevel, bringingHorse, notes, eventTitle, eventId, eventDates } = payload;
   const submittedAt = new Date().toISOString();
 
   if (!configured) {
@@ -142,6 +142,8 @@ export async function sendEventInterestEmail(payload) {
     `Name:     ${name}`,
     `Email:    ${email}`,
     `Phone:    ${phone || '—'}`,
+    `Riding:   ${ridingLevel || '—'}`,
+    `Horse:    ${bringingHorse || '—'}`,
     ``,
     `Notes:`,
     notes || '—',
@@ -162,6 +164,8 @@ export async function sendEventInterestEmail(payload) {
     <tr><td style="padding:8px 16px;color:#555">Name</td><td style="padding:8px 16px"><strong>${escapeHtml(name)}</strong></td></tr>
     <tr style="background:#f9f9f6"><td style="padding:8px 16px;color:#555">Email</td><td style="padding:8px 16px"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
     <tr><td style="padding:8px 16px;color:#555">Phone</td><td style="padding:8px 16px">${escapeHtml(phone || '—')}</td></tr>
+    <tr style="background:#f9f9f6"><td style="padding:8px 16px;color:#555">Riding</td><td style="padding:8px 16px">${escapeHtml(ridingLevel || '—')}</td></tr>
+    <tr><td style="padding:8px 16px;color:#555">Horse</td><td style="padding:8px 16px">${escapeHtml(bringingHorse || '—')}</td></tr>
   </table>
   <div style="padding:16px 20px;border-top:2px solid #c5a059;margin-top:8px">
     <p style="margin:0 0 6px;color:#555;font-size:13px">Notes</p>
